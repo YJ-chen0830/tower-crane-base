@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>塔式起重機基礎反力計算 | Tower Crane Base Reaction</title>
+<script src="https://yj-chen0830.github.io/jrh-core/jrh-core.js?v=3" defer></script>
+<style>
+  :root{--navy:#0b1f3a;--navy2:#13284a;--gold:#c9a14a;--gold2:#e0bf6e;--bg:#f5f3ee;--ink:#1c2530;--line:#d8d2c2;}
+  *{box-sizing:border-box;}
+  body{margin:0;font-family:"Noto Sans TC","Segoe UI",sans-serif;background:var(--bg);color:var(--ink);}
+  header{background:linear-gradient(135deg,var(--navy),var(--navy2));color:#f5f3ee;padding:28px 32px;}
+  header h1{margin:0;font-size:22px;}
+  header span{color:var(--gold2);font-size:13px;display:block;margin-top:4px;}
+  main{max-width:1060px;margin:0 auto;padding:28px 20px 60px;}
+  .grid{display:grid;grid-template-columns:340px 1fr;gap:24px;}
+  @media(max-width:820px){.grid{grid-template-columns:1fr;}}
+  .card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:22px 24px;box-shadow:0 2px 8px rgba(0,0,0,.05);}
+  .card h2{font-size:14.5px;margin:0 0 18px;color:var(--navy);font-weight:700;display:flex;align-items:center;gap:8px;border-bottom:2px solid var(--gold);padding-bottom:10px;}
+  label{display:block;font-size:12px;color:#666;margin:10px 0 4px;font-weight:500;}
+  input,select{width:100%;padding:8px 11px;border:1.5px solid var(--line);border-radius:7px;font-size:13.5px;background:#fafaf8;}
+  input:focus,select:focus{outline:none;border-color:var(--gold);}
+  .sec{font-size:12px;font-weight:700;color:var(--navy);margin:16px 0 6px;border-left:4px solid var(--gold);padding-left:9px;letter-spacing:.04em;text-transform:uppercase;}
+  .note{font-size:11.5px;color:#999;margin-top:12px;line-height:1.75;background:#f9f7f2;border-radius:6px;padding:9px 12px;}
+  button.calc-btn{margin-top:16px;width:100%;padding:12px;border:none;border-radius:8px;background:var(--navy);color:#fff;font-size:14.5px;font-weight:700;cursor:pointer;}
+  button.calc-btn:hover{background:var(--navy2);}
+  button.pro-btn{margin-top:12px;width:100%;padding:12px;border:none;border-radius:8px;background:var(--gold);color:var(--navy);font-size:14.5px;font-weight:700;cursor:pointer;}
+  button.pro-btn:hover{filter:brightness(1.08);}
+  table{width:100%;border-collapse:collapse;margin-top:10px;border:1px solid var(--line);border-radius:8px;overflow:hidden;}
+  th{background:var(--navy);color:#f5f3ee;font-weight:600;font-size:12px;padding:9px 10px;text-align:left;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+  td{padding:9px 10px;font-size:13px;border-bottom:1px solid var(--line);}
+  tr:nth-child(even) td{background:#f9f7f3;}
+  td:last-child{text-align:right;font-weight:700;}
+  .ok{color:#1a7d3a;font-weight:700;}
+  .ng{color:#c0392b;font-weight:700;}
+  details.proc{margin-top:16px;border:1px solid var(--line);border-radius:8px;background:#fafaf8;overflow:hidden;}
+  details.proc summary{cursor:pointer;padding:10px 14px;font-weight:700;font-size:13px;color:var(--navy);user-select:none;list-style:none;display:flex;align-items:center;gap:6px;}
+  details.proc summary::before{content:"▶";font-size:10px;transition:transform .2s;}
+  details[open].proc summary::before{transform:rotate(90deg);}
+  details.proc pre{margin:0;padding:12px 16px 16px;font-family:"Courier New",monospace;font-size:11.5px;line-height:1.9;white-space:pre-wrap;color:#2c3e50;border-top:1px solid var(--line);}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+  .proj-section{background:#fff;border:1px solid var(--gold);border-radius:10px;padding:18px 22px;margin-bottom:20px;}
+  .proj-section h3{margin:0 0 12px;color:var(--navy);font-size:14px;font-weight:700;}
+  .proj-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+  @media(max-width:600px){.proj-grid{grid-template-columns:1fr;}}
+  .mob-tabs{display:none;}
+  @media screen and (max-width:767px){
+    .mob-tabs{display:flex;background:var(--bg);border-bottom:2px solid var(--line);margin:0 -20px 0;padding:0 20px;}
+    .mob-tab{flex:1;padding:11px 4px;text-align:center;font-size:13.5px;font-weight:700;color:#888;cursor:pointer;background:transparent;border:none;border-bottom:3px solid transparent;}
+    .mob-tab.active{color:var(--navy);border-bottom-color:var(--gold);}
+    .grid{display:block;}
+    .grid>.card{display:none;}
+    .grid>.card.mob-active{display:block;}
+  }
+  @media print{
+    header,.no-print{display:none!important;}
+    body{background:#fff;margin:0;font-size:9pt;line-height:1.5;color:#111;}
+    main{padding:0;max-width:100%!important;}
+    .grid{grid-template-columns:1fr!important;gap:10pt!important;}
+    .card{box-shadow:none!important;border:1px solid #ccc!important;border-radius:4pt!important;padding:10pt 12pt!important;break-inside:avoid;}
+    .card h2{font-size:10.5pt!important;padding-bottom:6pt!important;margin-bottom:9pt!important;}
+    label{font-size:8pt!important;margin:6pt 0 2pt!important;}
+    .sec{font-size:8pt!important;margin:10pt 0 4pt!important;}
+    .note{font-size:7.5pt!important;padding:6pt 9pt!important;}
+    table{border:1px solid #bbb!important;border-radius:0!important;margin-top:6pt!important;}
+    th{font-size:8pt!important;padding:5pt 7pt!important;background:#0b1f3a!important;color:#fff!important;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+    td{font-size:8.5pt!important;padding:5pt 7pt!important;}
+    tr:nth-child(even) td{background:#f5f5f5!important;}
+    details.proc{display:block!important;margin-top:10pt!important;border:1pt solid #0b1f3a!important;border-radius:4pt!important;break-inside:avoid;background:#f9f9f6!important;}
+    details.proc>summary{display:none!important;}
+    details.proc::before{content:"📋  計算過程（供第三方檢核）";display:block;font-weight:700;font-size:8pt;color:#0b1f3a;padding:6pt 10pt 4pt;border-bottom:1px solid #ccc;letter-spacing:.04em;}
+    details.proc>pre{font-size:7pt!important;line-height:1.65!important;white-space:pre-wrap!important;padding:6pt 10pt 10pt!important;color:#1a1a1a!important;font-family:"Courier New",monospace!important;}
+    .proj-section{border:1.5pt solid #0b1f3a!important;border-radius:4pt!important;}
+    button.pro-btn,button.calc-btn{display:none!important;}
+    @page{margin:15mm 12mm;size:A4;}
+  }
+</style>
+</head>
+<body data-tool="tcb">
+<header>
+  <a href="https://yj-chen0830.github.io/engineering-hub/" style="color:var(--gold2);font-size:12.5px;text-decoration:none;display:inline-block;margin-bottom:8px;">← 返回工程計算中心</a>
+  <h1>塔式起重機基礎反力計算</h1>
+  <span>固定式塔吊四角基礎反力 · 傾覆穩定性檢核</span>
+</header>
+<main>
+
+<div class="proj-section no-print" id="projSection">
+  <h3>📁 專案資訊（列印時帶入計算書封面）</h3>
+  <div class="proj-grid">
+    <div><label>工程名稱</label><input id="pj-name" placeholder="○○工程"></div>
+    <div><label>工程地點</label><input id="pj-loc" placeholder="○○市○○區"></div>
+    <div><label>承造廠商</label><input id="pj-contractor" placeholder="○○營造股份有限公司"></div>
+    <div><label>文件編號</label><input id="pj-docno" placeholder="TCB-CAL-001"></div>
+    <div><label>計算者</label><input id="pj-calc" placeholder="姓名"></div>
+    <div><label>審核者</label><input id="pj-review" placeholder="姓名"></div>
+    <div><label>計算日期</label><input id="pj-date" type="date"></div>
+  </div>
+</div>
+
+<div class="mob-tabs">
+  <button class="mob-tab active" onclick="switchMobTab('tcb-in',this)">📋 輸入參數</button>
+  <button class="mob-tab" id="mobTab-tcb-r" onclick="switchMobTab('tcb-r',this)">📊 計算結果</button>
+</div>
+<div class="grid">
+  <div class="card mob-active" data-tab="tcb-in">
+    <h2>輸入參數</h2>
+    <div class="sec">荷重與幾何</div>
+    <label>塔吊自重 Wcrane (kN)</label>
+    <input id="tcb-Wcrane" type="number" value="400" step="1" min="0">
+    <label>最大吊重（含小車/吊臂等效重量）Whook (kN)</label>
+    <input id="tcb-Whook" type="number" value="100" step="1" min="0">
+    <label>吊重作用半徑 e (m)</label>
+    <input id="tcb-e" type="number" value="30" step="0.1" min="0">
+    <label>風力水平力 Fw (kN)</label>
+    <input id="tcb-Fw" type="number" value="20" step="0.1" min="0">
+    <label>風力作用高度 h (m)</label>
+    <input id="tcb-h" type="number" value="40" step="0.1" min="0">
+    <label>基礎半寬 a (m)</label>
+    <input id="tcb-a" type="number" value="10" step="0.1" min="0.1">
+    <button class="calc-btn" onclick="calcTCB()">計算塔式起重機基礎反力</button>
+    <div class="note">本工具假設塔吊基礎為方形四角點支承（等勁度），力矩僅作用於單一水平軸方向（吊臂方向與風向假設一致，屬保守組合）。實際設計應依塔吊製造商提供之基礎反力表（含多種工況組合：作業中/停機不作業/暴風狀態）核對，並檢討基礎版本身之結構設計（沖剪、撓曲）與地層承載力。若計算顯示角隅反力為負值（上舉力），須設置錨定樁/預壓重物或加大基礎尺寸。</div>
+  </div>
+  <div class="card" data-tab="tcb-r">
+    <h2>計算結果</h2>
+    <div id="tcb-result"><p style="color:#888">尚未計算</p></div>
+    <details class="proc" id="tcb-proc" style="display:none">
+      <summary>📋 計算過程（供第三方檢核）</summary>
+      <pre id="tcb-proc-text"></pre>
+    </details>
+    <button class="pro-btn no-print" onclick="openPro()">📄 產出計算書 PDF</button>
+  </div>
+</div>
+
+</main>
+<script>
+function switchMobTab(name,btn){
+  btn.parentElement.querySelectorAll('.mob-tab').forEach(function(t){t.classList.remove('active');});
+  btn.classList.add('active');
+  btn.parentElement.nextElementSibling.querySelectorAll('.card').forEach(function(c){
+    c.classList.toggle('mob-active',c.dataset.tab===name);
+  });
+}
+function openPro(){ JRH.checkEmail(function(){ jrhPrint('塔式起重機基礎反力計算書'); }); }
+function v(id){return parseFloat(document.getElementById(id).value)||0;}
+function f1(x){return x.toFixed(1);}
+function f2(x){return x.toFixed(2);}
+
+function calcTowerCraneBaseReaction(Wcrane,Whook,e,Fw,h,a){
+  var N = Wcrane + Whook;
+  var M = Whook*e + Fw*h;
+  var Rplus = N/4 + M/(4*a);
+  var Rminus = N/4 - M/(4*a);
+  return {
+    N:N,
+    M:M,
+    Rplus:Rplus,
+    Rminus:Rminus,
+    isOK:Rminus >= 0
+  };
+}
+
+function calcTCB(){
+  var Wcrane=v('tcb-Wcrane');
+  var Whook=v('tcb-Whook');
+  var e=v('tcb-e');
+  var Fw=v('tcb-Fw');
+  var h=v('tcb-h');
+  var a=v('tcb-a');
+
+  if(a<=0){
+    document.getElementById('tcb-result').innerHTML='<p class="ng">基礎半寬 a 必須大於 0。</p>';
+    document.getElementById('tcb-proc').style.display='none';
+    return;
+  }
+
+  var r=calcTowerCraneBaseReaction(Wcrane,Whook,e,Fw,h,a);
+  var statusText=r.isOK?'<span class="ok">OK（無上舉）</span>':'<span class="ng">NG（發生上舉）</span>';
+  var upliftMsg=r.isOK
+    ? '<div class="note">檢核結果：低反力側角隅反力 R_minus ≥ 0，四角仍維持受壓，未發生上舉。</div>'
+    : '<div class="note"><span class="ng">檢核結果：低反力側角隅反力 R_minus < 0，遠側角隅已產生上舉力，基礎抗傾覆不足，應加大基礎尺寸、設置錨定樁或配置預壓重物。</span></div>';
+
+  document.getElementById('tcb-result').innerHTML =
+    '<table><tr><th>項目</th><th>數值</th></tr>'+
+    '<tr><td>總鉛直荷重 N = Wcrane + Whook</td><td>'+f2(r.N)+' kN</td></tr>'+
+    '<tr><td>傾覆力矩 M = Whook·e + Fw·h</td><td>'+f2(r.M)+' kN·m</td></tr>'+
+    '<tr><td>高反力側角隅反力 R_plus</td><td>'+f2(r.Rplus)+' kN</td></tr>'+
+    '<tr><td>低反力側角隅反力 R_minus</td><td>'+f2(r.Rminus)+' kN '+statusText+'</td></tr>'+
+    '</table>'+upliftMsg;
+
+  var p='';
+  p+='【塔式起重機基礎反力計算過程】\n\n';
+  p+='一、輸入條件\n';
+  p+='  塔吊自重 Wcrane = '+f2(Wcrane)+' kN\n';
+  p+='  最大吊重 Whook = '+f2(Whook)+' kN\n';
+  p+='  吊重作用半徑 e = '+f2(e)+' m\n';
+  p+='  風力水平力 Fw = '+f2(Fw)+' kN\n';
+  p+='  風力作用高度 h = '+f2(h)+' m\n';
+  p+='  基礎半寬 a = '+f2(a)+' m（方形基礎全寬 = 2a）\n\n';
+  p+='二、總鉛直反力\n';
+  p+='  N = Wcrane + Whook\n';
+  p+='    = '+f2(Wcrane)+' + '+f2(Whook)+'\n';
+  p+='    = '+f2(r.N)+' kN\n\n';
+  p+='三、基礎重心傾覆力矩\n';
+  p+='  M = Whook·e + Fw·h\n';
+  p+='    = '+f2(Whook)+'×'+f2(e)+' + '+f2(Fw)+'×'+f2(h)+'\n';
+  p+='    = '+f2(Whook*e)+' + '+f2(Fw*h)+'\n';
+  p+='    = '+f2(r.M)+' kN·m\n\n';
+  p+='四、四角點支承反力分配\n';
+  p+='  四角支承座標取為 (+a,+a)、(+a,-a)、(-a,+a)、(-a,-a)\n';
+  p+='  依 R_i = N/4 + M·x_i/(4a²)，當 x_i = +a 時：\n';
+  p+='  R_plus = N/4 + M/(4a)\n';
+  p+='         = '+f2(r.N)+'/4 + '+f2(r.M)+'/(4×'+f2(a)+')\n';
+  p+='         = '+f2(r.N/4)+' + '+f2(r.M/(4*a))+'\n';
+  p+='         = '+f2(r.Rplus)+' kN\n\n';
+  p+='  當 x_i = -a 時：\n';
+  p+='  R_minus = N/4 - M/(4a)\n';
+  p+='          = '+f2(r.N)+'/4 - '+f2(r.M)+'/(4×'+f2(a)+')\n';
+  p+='          = '+f2(r.N/4)+' - '+f2(r.M/(4*a))+'\n';
+  p+='          = '+f2(r.Rminus)+' kN\n\n';
+  p+='五、傾覆穩定性檢核\n';
+  p+='  判定準則：R_minus < 0 代表遠側角隅產生上舉力，基礎抗傾覆不足。\n';
+  p+='  本例 R_minus = '+f2(r.Rminus)+' kN → '+(r.isOK?'OK，無上舉，四角均維持受壓。':'NG，已發生上舉，需加大基礎或增設錨定。');
+  document.getElementById('tcb-proc-text').textContent=p;
+  document.getElementById('tcb-proc').style.display='';
+  if(window.innerWidth<768){var b=document.getElementById('mobTab-tcb-r');if(b)switchMobTab('tcb-r',b);}
+}
+
+calcTCB();
+</script>
+<script>
+window.jrhDocMeta={
+ "doc": "塔式起重機基礎反力計算書",
+ "codes": [
+  "塔式起重機基礎設計常用簡化法（四角點支承剛體反力分析）",
+  "起重升降機具安全規則（相關基礎穩定性規定）"
+ ],
+ "notes": [
+  "本工具假設吊重力矩與風力矩同向組合，為保守簡化假設；實際應依塔吊型錄之多工況反力表（含正常作業、停機、暴風等不同組合）逐一核對",
+  "角隅反力為負值代表該側基礎產生上舉力，基礎需設置錨定樁、預壓重物或加大基礎尺寸以避免傾覆",
+  "基礎版本身之結構設計（沖剪、撓曲配筋）及地層承載力檢核未包含在本工具內，應另行使用「RC樓板設計」及「基礎承載力計算」工具檢討",
+  "本計算書應經結構工程技師依塔吊製造商技術資料複核後，始得作為正式送審文件。"
+ ]
+};
+</script>
+</body>
+</html>
